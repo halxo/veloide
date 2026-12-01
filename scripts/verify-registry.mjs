@@ -4,20 +4,34 @@ import path from 'node:path';
 
 const registryPath = path.resolve(import.meta.dirname, '..', 'registry', 'toolchains.json');
 const reg = JSON.parse(fs.readFileSync(registryPath, 'utf8'));
+const SHA256_RE = /^[a-f0-9]{64}$/;
 
 let errors = 0;
+let pinnedCount = 0;
+let rollingCount = 0;
 const fail = (msg) => {
   console.error('FAIL:', msg);
   errors++;
 };
 
-if (!reg.qwen?.model?.url || !reg.qwen?.model?.sha256) {
-  fail('Missing qwen model URL or SHA-256');
-}
-for (const p of ['win32-x64', 'linux-x64', 'darwin-arm64', 'darwin-x64']) {
-  if (!reg.qwen?.runtime?.platforms?.[p]?.url) {
-    fail(`Missing qwen runtime URL for ${p}`);
+function checkAsset(asset, label) {
+  if (!asset?.url || !asset.url.startsWith('https://')) {
+    fail(`${label} has non-HTTPS URL: ${asset?.url}`);
   }
+  if (asset?.rolling) {
+    rollingCount++;
+    return;
+  }
+  if (!asset?.sha256 || !SHA256_RE.test(asset.sha256)) {
+    fail(`${label} is missing a valid 64-char SHA-256 digest`);
+  } else {
+    pinnedCount++;
+  }
+}
+
+checkAsset(reg.qwen?.model, 'qwen.model');
+for (const p of ['win32-x64', 'linux-x64', 'darwin-arm64', 'darwin-x64']) {
+  checkAsset(reg.qwen?.runtime?.platforms?.[p], `qwen.runtime.${p}`);
 }
 
 const tcIds = new Set(Object.keys(reg.toolchains || {}));
@@ -30,12 +44,10 @@ for (const [id, tc] of Object.entries(reg.toolchains)) {
   for (const dep of tc.dependsOn || []) {
     if (!tcIds.has(dep)) fail(`Toolchain ${id} depends on unknown toolchain ${dep}`);
   }
-  const platforms = Object.values(tc.platforms || {});
+  const platforms = Object.entries(tc.platforms || {});
   if (platforms.length === 0) fail(`Toolchain ${id} has no platform URLs`);
-  for (const asset of platforms) {
-    if (!asset.url || !asset.url.startsWith('https://')) {
-      fail(`Toolchain ${id} has non-HTTPS URL: ${asset.url}`);
-    }
+  for (const [p, asset] of platforms) {
+    checkAsset(asset, `${id}.${p}`);
   }
 }
 
@@ -57,7 +69,7 @@ if (errors > 0) {
 }
 
 console.log(
-  `Registry OK: ${tcIds.size} managed toolchains, ${langIds.size} languages, Qwen2.5-Coder-1.5B verified.`
+  `Registry OK: ${tcIds.size} toolchains, ${langIds.size} languages, ${pinnedCount} SHA-256 pinned (${rollingCount} rolling).`
 );
 
 if (process.argv.includes('--live')) {

@@ -35,7 +35,7 @@ import {
 } from '@codemirror/autocomplete';
 import { highlightSelectionMatches, search, searchKeymap } from '@codemirror/search';
 import { tags as t } from '@lezer/highlight';
-import { getLanguageById } from '../model/languages';
+import { loadLanguageExtension } from '../model/languages';
 import type { Diagnostic, ThemeMode } from '../model/types';
 import { createGhostTextExtension } from './ghostText';
 
@@ -212,6 +212,7 @@ export class VeloCodeEditor {
   private currentFontSize = 14;
   private callbacks: CodeEditorCallbacks;
   private lastInputTimestamp = 0;
+  private langLoadSeq = 0;
 
   constructor(parent: HTMLElement, callbacks: CodeEditorCallbacks) {
     this.callbacks = callbacks;
@@ -224,15 +225,14 @@ export class VeloCodeEditor {
       { capture: true, passive: true }
     );
 
-    const initialState = this.createState('', 'typescript');
+    const initialState = this.createState('');
     this.view = new EditorView({
       state: initialState,
       parent,
     });
   }
 
-  private createState(content: string, languageId: string): EditorState {
-    const langDef = getLanguageById(languageId);
+  private createState(content: string): EditorState {
     const ghostExt = createGhostTextExtension({
       isEnabled: () => this.callbacks.isQwenEnabled(),
       getContext: () => this.callbacks.getActiveContext(),
@@ -270,7 +270,7 @@ export class VeloCodeEditor {
             '&': { fontSize: `${this.currentFontSize}px` },
           })
         ),
-        this.languageCompartment.of(langDef.cm()),
+        this.languageCompartment.of([]),
         errorLinesField,
         ghostExt,
         keymap.of([
@@ -317,10 +317,10 @@ export class VeloCodeEditor {
 
     let state = this.states.get(tabId);
     if (!state) {
-      state = this.createState(content, languageId);
+      state = this.createState(content);
       this.states.set(tabId, state);
     } else if (state.doc.toString() !== content) {
-      state = this.createState(content, languageId);
+      state = this.createState(content);
       this.states.set(tabId, state);
     }
 
@@ -328,6 +328,7 @@ export class VeloCodeEditor {
     this.view.setState(state);
     this.applyTheme(this.currentTheme);
     this.applyFontSize(this.currentFontSize);
+    this.setLanguage(languageId);
     this.emitCursorNow();
     this.view.focus();
   }
@@ -346,9 +347,12 @@ export class VeloCodeEditor {
   }
 
   setLanguage(languageId: string): void {
-    const langDef = getLanguageById(languageId);
-    this.view.dispatch({
-      effects: this.languageCompartment.reconfigure(langDef.cm()),
+    const seq = ++this.langLoadSeq;
+    void loadLanguageExtension(languageId).then((ext) => {
+      if (seq !== this.langLoadSeq) return;
+      this.view.dispatch({
+        effects: this.languageCompartment.reconfigure(ext),
+      });
     });
   }
 

@@ -5,7 +5,7 @@ const { autoUpdater } = require('electron-updater');
 
 const { resolvePaths, ensureDataDirs, cleanTmpDir } = require('./paths.cjs');
 const { createFsService } = require('./fsService.cjs');
-const { loadRegistry, detectLanguage } = require('./registry.cjs');
+const { loadRegistry, refreshRegistry, detectLanguage } = require('./registry.cjs');
 const { createToolchainManager } = require('./toolchains.cjs');
 const { createRunner } = require('./runner.cjs');
 const { createTerminalManager } = require('./terminal.cjs');
@@ -230,6 +230,7 @@ function registerIpcHandlers() {
 
   // Toolchain Registry & On-Demand Installer
   ipcMain.handle('veloide:get-registry-summary', () => ({
+    updatedAt: registry.updatedAt,
     languages: registry.languages.map((l) => ({
       id: l.id,
       name: l.name,
@@ -239,6 +240,10 @@ function registerIpcHandlers() {
     })),
     toolchains: toolchainManager.listToolchains(),
   }));
+
+  ipcMain.handle('veloide:refresh-registry', (_ev, options) =>
+    refreshRegistry(appPaths, registry, options)
+  );
 
   ipcMain.handle('veloide:resolve-runtime', (_ev, { filePath, content, languageId }) => {
     const settings = fsService.readSettings();
@@ -395,6 +400,11 @@ if (!gotSingleInstanceLock) {
     registerIpcHandlers();
     configureAutoUpdater();
     createWindow();
+
+    // Quietly refresh compiler registry from GitHub in the background (no-op if offline)
+    setTimeout(() => {
+      void refreshRegistry(appPaths, registry).catch(() => {});
+    }, 5000);
 
     if (app.isPackaged && !appPaths.isPortable) {
       setTimeout(() => {

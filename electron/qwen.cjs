@@ -201,6 +201,7 @@ function createQwenManager(paths, registry, fsService) {
       if (!findRuntimeBin()) {
         const runtimeArchive = path.join(staging, 'llama-runtime');
         await downloadFile(asset.url, runtimeArchive, {
+          sha256: asset.sha256 || null,
           expectedSize: asset.size,
           signal: installController.signal,
           onProgress: (p) => {

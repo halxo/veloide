@@ -33,6 +33,7 @@ contextBridge.exposeInMainWorld('veloideDesktop', {
 
   // Toolchains & portable prefill
   getRegistrySummary: () => ipcRenderer.invoke('veloide:get-registry-summary'),
+  refreshRegistry: (options) => ipcRenderer.invoke('veloide:refresh-registry', options),
   resolveRuntime: (payload) => ipcRenderer.invoke('veloide:resolve-runtime', payload),
   installToolchain: (id) => ipcRenderer.invoke('veloide:install-toolchain', id),
   cancelToolchainInstall: (id) => ipcRenderer.invoke('veloide:cancel-toolchain-install', id),

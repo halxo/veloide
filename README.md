@@ -12,12 +12,12 @@ Grab the latest build from **[GitHub Releases](https://github.com/halxo/veloide/
 
 | Mode | Platform | Download Asset | Notes |
 | --- | --- | --- | --- |
-| **Installer Mode** | Windows (x64) | `VeloIde-Setup-1.0.0.exe` | Start Menu & Desktop shortcuts, uninstaller, automatic background updates from GitHub |
-| **Portable Mode** | Windows (x64) | `VeloIde-Portable-1.0.0-win-x64.zip` | Unzip to any folder or USB stick — stores all data, compilers & Qwen inside `./data/` |
-| **Installer Mode** | Linux (x64) | `VeloIde-1.0.0-linux-x64.AppImage` / `.deb` | Native desktop install |
-| **Portable Mode** | Linux (x64) | `VeloIde-Portable-1.0.0-linux-x64.tar.gz` | Self-contained folder/USB stick |
-| **Installer Mode** | macOS (Apple Silicon) | `VeloIde-1.0.0-mac-arm64.dmg` | Drag to Applications |
-| **Portable Mode** | macOS (Apple Silicon) | `VeloIde-Portable-1.0.0-mac-arm64.zip` | Self-contained folder/USB stick |
+| **Installer Mode** | Windows (x64) | `VeloIde-Setup-1.0.1.exe` | Start Menu & Desktop shortcuts, uninstaller, automatic background updates from GitHub |
+| **Portable Mode** | Windows (x64) | `VeloIde-Portable-1.0.1-win-x64.zip` | Unzip to any folder or USB stick — stores all data, compilers & Qwen inside `./data/` |
+| **Installer Mode** | Linux (x64) | `VeloIde-1.0.1-linux-x86_64.AppImage` / `.deb` | Native desktop install |
+| **Portable Mode** | Linux (x64) | `VeloIde-Portable-1.0.1-linux-x64.tar.gz` | Self-contained folder/USB stick |
+| **Installer Mode** | macOS (Apple Silicon) | `VeloIde-1.0.1-mac-arm64.dmg` | Drag to Applications |
+| **Portable Mode** | macOS (Apple Silicon) | `VeloIde-Portable-1.0.1-mac-arm64.zip` | Self-contained folder/USB stick |
 
 ### Installer vs. Portable
 

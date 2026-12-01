@@ -1183,6 +1183,32 @@ class VeloIdeApp {
         run: () => void this.openToolchainModal('manage'),
       },
       {
+        id: 'refresh-registry',
+        section: 'Toolchains & Autocomplete',
+        label: 'Registry: Refresh Compiler Manifest',
+        subtitle: 'Fetch latest verified compiler URLs & SHA-256 checksums from GitHub',
+        icon: ICONS.download,
+        keywords: ['registry', 'refresh', 'update', 'manifest', 'compilers', 'sync'],
+        run: () => {
+          if (!window.veloideDesktop) {
+            this.banner.showToast('Registry refresh requires the desktop app', true);
+            return;
+          }
+          void window.veloideDesktop.refreshRegistry({ force: true }).then((res) => {
+            if (res.ok) {
+              this.banner.showToast(
+                res.updated
+                  ? `Compiler registry updated (${res.updatedAt})`
+                  : `Compiler registry is up to date (${res.updatedAt})`
+              );
+              void this.refreshRuntimeForActiveTab();
+            } else {
+              this.banner.showToast(res.error || 'Could not refresh compiler registry', true);
+            }
+          });
+        },
+      },
+      {
         id: 'portable-prefill',
         section: 'Toolchains & Autocomplete',
         label: 'Portable: Prepare for Offline (Prefill Compilers)',

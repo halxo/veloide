@@ -253,8 +253,18 @@ export interface VeloIdeDesktopBridge {
   readSnapshot: (filePath: string, snapshotId: string) => Promise<string | null>;
 
   getRegistrySummary: () => Promise<{
+    updatedAt?: string;
     languages: Array<{ id: string; name: string; extensions: string[]; toolchain: string | null; builtinRunner: string | null }>;
     toolchains: ToolchainStatus[];
+  }>;
+  refreshRegistry: (options?: { force?: boolean }) => Promise<{
+    ok: boolean;
+    updated: boolean;
+    updatedAt?: string;
+    previousUpdatedAt?: string;
+    toolchainCount?: number;
+    languageCount?: number;
+    error?: string;
   }>;
   resolveRuntime: (payload: {
     filePath: string | null;
