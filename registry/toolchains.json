@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-01",
+  "updatedAt": "2026-12-22",
   "remoteUrl": "https://raw.githubusercontent.com/halxo/veloide/main/registry/toolchains.json",
   "qwen": {
     "model": {
@@ -608,7 +608,7 @@
       "id": "php",
       "name": "PHP CLI",
       "version": "8.4 / 8.5",
-      "source": "static-php.dev / php-builder-windows",
+      "source": "static-php.dev / downloads.php.net",
       "license": "PHP-3.01",
       "systemBins": [
         "php"
@@ -619,7 +619,7 @@
       },
       "platforms": {
         "win32-x64": {
-          "url": "https://github.com/shivammathur/php-builder-windows/releases/download/php8.4/php-8.4.28-nts-Win32-vs17-x64.zip",
+          "url": "https://downloads.php.net/~windows/releases/archives/php-8.4.28-nts-Win32-vs17-x64.zip",
           "size": 35384096,
           "archive": "zip",
           "sha256": "c1f9280588b7b6ad7b518969022f0b0175f106fab9d0639ad0e4ce7cd47ac1ed"
