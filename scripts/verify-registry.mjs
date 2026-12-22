@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import fs from 'node:fs';
 import path from 'node:path';
+import { checkLiveUrl } from './live-check.mjs';
 
 const registryPath = path.resolve(import.meta.dirname, '..', 'registry', 'toolchains.json');
 const reg = JSON.parse(fs.readFileSync(registryPath, 'utf8'));
@@ -79,21 +80,21 @@ if (process.argv.includes('--live')) {
     for (const asset of Object.values(tc.platforms || {})) urls.add(asset.url);
   }
   let liveErrors = 0;
+  let blocked = 0;
   for (const url of urls) {
-    try {
-      const res = await fetch(url, { method: 'HEAD', redirect: 'follow' });
-      if (!res.ok) {
-        console.error(`HTTP ${res.status} -> ${url}`);
-        liveErrors++;
-      }
-    } catch (err) {
-      console.error(`ERR -> ${url}: ${err.message}`);
+    const { state, detail } = await checkLiveUrl(url);
+    if (state === 'dead') {
+      console.error(`${detail} -> ${url}`);
       liveErrors++;
+    } else if (state === 'blocked') {
+      const prefix = process.env.GITHUB_ACTIONS ? '::warning::' : 'WARN: ';
+      console.log(`${prefix}${detail} -> ${url} (host refused the check, so this URL is unverified)`);
+      blocked++;
     }
   }
   if (liveErrors > 0) {
     console.error(`Live check failed for ${liveErrors} URL(s).`);
     process.exit(1);
   }
-  console.log(`Live URL check OK: all ${urls.size} URLs returned 2xx.`);
+  console.log(`Live URL check OK: ${urls.size - blocked} of ${urls.size} URLs returned 2xx, ${blocked} unverified.`);
 }
