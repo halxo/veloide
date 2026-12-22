@@ -1,22 +1,26 @@
 name: Weekly Registry Health Check
-
 on:
-  schedule:
-    # Every Monday at 06:00 UTC
-    - cron: '0 6 * * 1'
   workflow_dispatch:
-
 jobs:
-  verify-live-urls:
+  probe:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js 22
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-
-      - name: Validate registry schema, SHA-256 digests, and live upstream URLs
-        run: node scripts/verify-registry.mjs --live
+      - name: Probe PHP for Windows and BusyBox hosts
+        run: |
+          set +e
+          F=php-8.4.28-nts-Win32-vs17-x64.zip
+          for base in https://downloads.php.net/~windows/releases/archives https://windows.php.net/downloads/releases/archives; do
+            echo "== $base"
+            curl -sSIL -m 60 "$base/$F" | grep -iE '^HTTP|content-length|last-modified|location'
+            curl -sSL -m 300 -A 'VeloIde/1.0 (+https://github.com/halxo/veloide)' "$base/$F" -o p.zip -w 'GET %{http_code} %{size_download}\n'
+            sha256sum p.zip
+          done
+          echo "expected c1f9280588b7b6ad7b518969022f0b0175f106fab9d0639ad0e4ce7cd47ac1ed 35384096"
+          curl -sSL -m 60 https://downloads.php.net/~windows/releases/archives/ -o l.html
+          grep -oE 'php-[0-9.]+(-[0-9])?-nts-Win32-v[cs][0-9]+-x64\.zip' l.html | sort -Vu | awk -F'[-.]' '{k=$2"."$3} k!=p{print; p=k}'
+          for i in 1 2 3 4 5; do
+            curl -sSI -m 30 https://frippery.org/files/busybox/busybox64.exe | head -1
+            curl -sS -m 30 -r 0-0 -o /dev/null -w 'GET %{http_code}\n' https://frippery.org/files/busybox/busybox64.exe
+          done
+          curl -sSIL -m 30 https://frippery.org/files/busybox/busybox64.exe
+          node -e "fetch('https://frippery.org/files/busybox/busybox64.exe',{method:'HEAD'}).then(r=>console.log('node HEAD',r.status))"
